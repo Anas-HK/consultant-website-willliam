@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
-import { ThemeProvider } from '@/contexts/ThemeContext';
-import '@/styles/globals.css';
+import type { Metadata } from "next";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import Navigation from "@/components/Navigation";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: 'ConsultPro - Strategic Business Consulting',
-  description: 'Transform your business with our strategic consulting services. We partner with ambitious leaders to unlock potential, drive innovation, and create lasting impact.',
-  keywords: 'consulting, business strategy, digital transformation, AI consulting, data analytics',
+  title: "ConsultPro - Strategic Business Consulting",
+  description:
+    "Transform your business with our strategic consulting services. We partner with ambitious leaders to unlock potential, drive innovation, and create lasting impact.",
+  keywords:
+    "consulting, business strategy, digital transformation, AI consulting, data analytics",
 };
 
 export default function RootLayout({
@@ -17,6 +20,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased bg-white dark:bg-dark-bg text-gray-900 dark:text-white">
         <ThemeProvider>
+          <Navigation />
           {children}
         </ThemeProvider>
       </body>
