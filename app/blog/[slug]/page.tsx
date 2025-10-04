@@ -7,6 +7,9 @@ import { FiCalendar, FiClock, FiArrowLeft, FiTag } from "react-icons/fi";
 import { client } from "@/sanity/client";
 import { PortableText } from "@portabletext/react";
 
+// Enable Edge Runtime for Cloudflare Pages compatibility
+export const runtime = 'edge';
+
 interface BlogPost {
   _id: string;
   slug: { current: string };
