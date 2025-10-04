@@ -14,6 +14,7 @@ export default function ContactPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -30,16 +31,32 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFormError("");
 
-    console.log("Form data:", formData);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-    setFormSubmitted(true);
-    setFormData({ name: "", email: "", company: "", service: "", message: "" });
-    setIsSubmitting(false);
+      const data = await response.json();
 
-    setTimeout(() => setFormSubmitted(false), 5000); // Reset after 5 seconds
+      if (response.ok) {
+        setFormSubmitted(true);
+        setFormData({ name: "", email: "", company: "", service: "", message: "" });
+        setTimeout(() => setFormSubmitted(false), 5000);
+      } else {
+        setFormError(data.error || "Failed to send message. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      setFormError("Network error. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -205,10 +222,25 @@ export default function ContactPage() {
               >
                 {isSubmitting ? "Sending..." : "Send Message"}
               </button>
+              
               {formSubmitted && (
-                <p className="text-center text-green-400 mt-4">
-                  Message sent! We'll get back to you within 24 hours.
-                </p>
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-center text-green-400 mt-4 bg-green-500/10 border border-green-500/20 rounded-lg p-4"
+                >
+                  ✓ Message sent successfully! We'll get back to you within 24 hours.
+                </motion.div>
+              )}
+              
+              {formError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-center text-red-400 mt-4 bg-red-500/10 border border-red-500/20 rounded-lg p-4"
+                >
+                  ✗ {formError}
+                </motion.div>
               )}
             </form>
           </motion.div>
@@ -252,10 +284,10 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-white mb-1">Email</h3>
                     <a
-                      href="mailto:hello@yourcompany.com"
+                      href="mailto:contact@yourbusiness.com"
                       className="text-gray-300 hover:text-blue-400 transition-colors"
                     >
-                      hello@yourcompany.com
+                      contact@yourbusiness.com
                     </a>
                     <p className="text-sm text-gray-500 mt-1">
                       Response within 24 hours
