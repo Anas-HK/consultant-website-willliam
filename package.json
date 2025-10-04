@@ -10,6 +10,7 @@
     "sanity": "sanity dev"
   },
   "dependencies": {
+    "@portabletext/react": "^4.0.3",
     "@sanity/client": "^7.11.2",
     "@sanity/vision": "^4.10.1",
     "framer-motion": "^10.16.4",

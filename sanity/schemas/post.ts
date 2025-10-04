@@ -81,6 +81,8 @@ export default defineType({
       name: "publishedAt",
       title: "Published at",
       type: "datetime",
+      description: "Set the publish date and time for this post",
+      initialValue: () => new Date().toISOString(),
     }),
     defineField({
       name: "author",

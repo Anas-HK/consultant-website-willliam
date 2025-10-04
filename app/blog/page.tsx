@@ -51,7 +51,8 @@ export default function BlogPage() {
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const posts = await client.fetch<BlogPost[]>(`*[_type == "post"]{
+      const posts = await client.fetch<BlogPost[]>(
+        `*[_type == "post" && !(_id in path("drafts.**")) && defined(slug.current)]{
         _id,
         slug,
         title,
@@ -75,8 +76,11 @@ export default function BlogPage() {
         stats,
         "tags": tags[]->{title},
         "category": category->{title},
-        readTime
-      }`);
+        readTime,
+        _createdAt
+      } | order(coalesce(publishedAt, _createdAt) desc)`
+      );
+      console.log("Fetched posts:", posts.length, posts);
       setBlogPosts(posts);
     };
 
@@ -92,9 +96,6 @@ export default function BlogPage() {
       );
     return matchesSearch;
   });
-
-  const featuredPost = filteredPosts.find((post) => post.featured);
-  const regularPosts = filteredPosts.filter((post) => !post.featured);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
@@ -137,6 +138,7 @@ export default function BlogPage() {
                 />
               </div>
             </div>
+
           </motion.div>
         </div>
       </section>
@@ -144,115 +146,9 @@ export default function BlogPage() {
       {/* Main Content */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-6">
-          {/* Featured Post */}
-          {featuredPost && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6 }}
-              className="mb-16"
-            >
-              <Link
-                href={`/blog/${featuredPost.slug?.current || featuredPost._id}`}
-              >
-                <div className="relative group bg-white/5 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/10 hover:border-white/20 transition-all duration-300 cursor-pointer">
-                  <div className="grid md:grid-cols-2 gap-0">
-                    {/* Image */}
-                    <div className="relative h-64 md:h-full overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10" />
-                      <img
-                        src={
-                          featuredPost.mainImage?.asset?.url ||
-                          "/placeholder.jpg"
-                        }
-                        alt={featuredPost.title || ""}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {featuredPost.stats && (
-                        <div className="absolute bottom-6 left-6 z-20">
-                          <div className="bg-white/10 backdrop-blur-md rounded-lg px-4 py-2">
-                            <p className="text-white text-2xl font-bold">
-                              {featuredPost.stats.growth}
-                            </p>
-                            <p className="text-white/80 text-sm">
-                              {featuredPost.stats.impact}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-8 md:p-12">
-                      <div className="flex items-center gap-4 mb-6">
-                        <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-500/20 text-blue-400">
-                          {featuredPost.category?.title || "Featured"}
-                        </span>
-                        <span className="px-3 py-1 rounded-full text-sm font-medium bg-purple-500/20 text-purple-400">
-                          Featured
-                        </span>
-                      </div>
-
-                      <h2 className="font-bold text-2xl md:text-3xl text-white mb-4">
-                        {featuredPost.title}
-                      </h2>
-
-                      <p className="text-gray-300 mb-6 text-lg">
-                        {featuredPost.excerpt}
-                      </p>
-
-                      {/* Author */}
-                      {featuredPost.author && (
-                        <div className="flex items-center gap-3 mb-6">
-                          {featuredPost.author.image?.asset?.url && (
-                            <img
-                              src={featuredPost.author.image.asset.url}
-                              alt={featuredPost.author.name || ""}
-                              className="w-10 h-10 rounded-full object-cover"
-                            />
-                          )}
-                          <div>
-                            <p className="font-medium text-white">
-                              {featuredPost.author.name || "Anonymous"}
-                            </p>
-                            <p className="text-sm text-gray-400">
-                              {featuredPost.author.role || ""}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4 text-sm text-gray-400">
-                          {featuredPost.publishedAt && (
-                            <span className="flex items-center gap-1">
-                              <FiCalendar className="w-4 h-4" />
-                              {new Date(
-                                featuredPost.publishedAt,
-                              ).toLocaleDateString()}
-                            </span>
-                          )}
-                          <span className="flex items-center gap-1">
-                            <FiClock className="w-4 h-4" />
-                            {featuredPost.readTime}
-                          </span>
-                        </div>
-
-                        <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white group-hover:shadow-lg transition-all duration-300">
-                          Read Article
-                          <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-          )}
-
-          {/* Blog Posts Grid */}
+          {/* Blog Posts Grid - Show ALL posts */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {regularPosts.map((post, index) => (
+            {filteredPosts.map((post, index) => (
               <motion.article
                 key={post._id}
                 initial={{ opacity: 0, y: 20 }}
