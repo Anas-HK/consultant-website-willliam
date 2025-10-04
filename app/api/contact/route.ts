@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+// Enable Edge Runtime for Cloudflare Pages compatibility
+export const runtime = 'edge';
+
 // Email configuration - CHANGE THESE TO YOUR DETAILS
 // For production, use environment variables (see .env.local.example)
 const EMAIL_CONFIG = {
